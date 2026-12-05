@@ -66,6 +66,8 @@ final class AppModel: ObservableObject {
                 try? await Task.sleep(for: .seconds(6))
                 Debug.log("---- auto open \(idx)")
                 if idx < self.currentCards.count { self.openCard(self.currentCards[idx].id) }
+                // PEEKBOARD_DEBUG_STAY：放大后停住不关（截图用）
+                guard ProcessInfo.processInfo.environment["PEEKBOARD_DEBUG_STAY"] == nil else { return }
                 try? await Task.sleep(for: .seconds(3))
                 Debug.log("---- auto close")
                 self.closeCard()

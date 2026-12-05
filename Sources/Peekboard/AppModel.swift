@@ -30,6 +30,7 @@ final class AppModel: ObservableObject {
 
     let pool = WebViewPool()
     let icons = IconStore()
+    let monitor = ResourceMonitor()
     /// 不回弹的弹簧：没有过冲，就不会在动画尾声反复改变网页尺寸
     static let zoom = Animation.spring(response: 0.38, dampingFraction: 1.0)
     private var isLoading = true
@@ -45,6 +46,7 @@ final class AppModel: ObservableObject {
         pool.model = self
         pool.loadSnapshotsFromDisk(ids: workspaces.flatMap(\.cards).map(\.id))
         pool.startRefreshTimer()
+        monitor.pool = pool
         installEventMonitors()
         keepAliveTimer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
             Task { @MainActor in await self?.checkKeepAlive() }

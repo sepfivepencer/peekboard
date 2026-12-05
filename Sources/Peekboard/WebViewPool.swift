@@ -40,6 +40,8 @@ final class WebViewPool: NSObject, ObservableObject {
     // MARK: 网页
 
     func isLive(_ id: UUID) -> Bool { views[id] != nil }
+    /// 所有运行中的网页（资源监控用）
+    var allViews: [UUID: WKWebView] { views }
     func liveView(_ id: UUID) -> WKWebView? { views[id] }
 
     @discardableResult

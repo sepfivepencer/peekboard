@@ -35,6 +35,9 @@ struct WallArea: View {
     @State private var addRequest: AddRequest?
     @State private var testResult: SnapshotTestResult?
     @State private var selecting = false
+    @AppStorage("showResources") private var showResources = false
+    @AppStorage("showHUD") private var showHUD = true
+    @EnvironmentObject var monitor: ResourceMonitor
     @State private var selected: Set<UUID> = []
 
     private let columns = [GridItem(.adaptive(minimum: 240, maximum: 380), spacing: 20)]
@@ -47,7 +50,9 @@ struct WallArea: View {
                     .frame(maxWidth: .infinity, minHeight: max(200, model.pageSize.height - 60), alignment: .topLeading)
                     .contentShape(Rectangle())
                     .contextMenu { wallMenu } // 右键空白处
-                HUD().padding(.horizontal, 24).padding(.bottom, 20)
+                if showHUD {
+                    HUD().padding(.horizontal, 24).padding(.bottom, 20)
+                }
             }
             .allowsHitTesting(model.openCardID == nil)
 
@@ -65,6 +70,13 @@ struct WallArea: View {
         .toolbar { toolbar }
         .sheet(item: $addRequest) { AddCardSheet(request: $0) }
         .sheet(item: $testResult) { SnapshotTestSheet(result: $0) }
+        .onAppear { monitor.setActive(showResources || showHUD) }
+        .onChange(of: showResources) { monitor.setActive(showResources || showHUD) }
+        .onChange(of: showHUD) { monitor.setActive(showResources || showHUD) }
+        .inspector(isPresented: $showResources) {
+            ResourcePanel()
+                .inspectorColumnWidth(min: 280, ideal: 320, max: 440)
+        }
         .onChange(of: model.selectedWorkspaceID) { selecting = false; selected = [] }
     }
 
@@ -100,6 +112,13 @@ struct WallArea: View {
                      }
                  },
                  onAddRequest: { addRequest = $0 })
+    }
+
+    private var resourcesToggle: some View {
+        Toggle(isOn: $showResources) {
+            Label("资源占用", systemImage: "gauge.with.dots.needle.33percent")
+        }
+        .help("显示每个网页的内存和 CPU")
     }
 
     @ViewBuilder private var wallMenu: some View {
@@ -143,6 +162,7 @@ struct WallArea: View {
                 .help("截一张图，看看是不是黑屏（检验 DRM 视频）")
                 Button { model.closeCard() } label: { Label("回到墙面", systemImage: "square.grid.2x2") }
                     .help("回到墙面（Esc 或双指捏合）")
+                resourcesToggle
             }
         } else if selecting {
             ToolbarItemGroup(placement: .primaryAction) {
@@ -157,12 +177,14 @@ struct WallArea: View {
                 Button("全选") { selected = Set(model.currentCards.map(\.id)) }
                 Button("完成") { selecting = false; selected = [] }
                     .keyboardShortcut(.cancelAction)
+                resourcesToggle
             }
         } else {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button { addRequest = AddRequest() } label: { Label("添加网站", systemImage: "plus") }
                 Button { selecting = true; selected = [] } label: { Label("选择", systemImage: "checkmark.circle") }
                     .help("选择多个窗口，一起唤醒或休眠")
+                resourcesToggle
             }
         }
     }
@@ -423,8 +445,8 @@ struct OpenCardView: View {
 
 struct HUD: View {
     @EnvironmentObject var pool: WebViewPool
-    @State private var memoryMB: Double = 0
-    private let timer = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
+    @EnvironmentObject var monitor: ResourceMonitor
+    @AppStorage("showHUD") private var showHUD = true
 
     var body: some View {
         HStack(spacing: 16) {
@@ -432,23 +454,15 @@ struct HUD: View {
                 .fixedSize()
                 .help("其余的网页点开才加载")
             Text("运行中的网页：\(pool.liveCount) 个")
-            Text("App 内存 \(Int(memoryMB)) MB（网页进程另算）")
+            Text("总内存 \(ResourcePanel.formatMB(monitor.total.memoryMB)) · CPU \(Int(monitor.total.cpu.rounded()))%")
+                .help("含所有网页进程；点右上角“资源占用”看每个网页")
             Spacer()
             Text("Esc / 捏合回到墙面 · 右键空白处一键唤醒 · ⌃1–9 切换工作区")
+            Button { showHUD = false } label: { Image(systemName: "xmark.circle.fill") }
+                .buttonStyle(.borderless)
+                .help("关闭底部仪表盘（菜单“显示”里可重新打开，⌥⌘D）")
         }
         .font(.caption)
         .foregroundStyle(.secondary)
-        .onReceive(timer) { _ in memoryMB = Self.footprintMB() }
-    }
-
-    static func footprintMB() -> Double {
-        var info = task_vm_info_data_t()
-        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
-        let kr = withUnsafeMutablePointer(to: &info) {
-            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
-                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
-            }
-        }
-        return kr == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : 0
     }
 }

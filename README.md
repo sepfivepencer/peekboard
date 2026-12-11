@@ -12,7 +12,7 @@ macOS 14+ · Swift / SwiftUI · WKWebView（Safari 内核）· MIT 开源 · 原
 
 ## 下载
 
-**[⬇ 下载 Peekboard.dmg](https://github.com/sepfivepencer/peekboard/releases/latest/download/Peekboard.dmg)**（最新版本，约 1 MB）· [所有版本](https://github.com/sepfivepencer/peekboard/releases)
+**[⬇ 下载 Peekboard.dmg](https://github.com/sepfivepencer/peekboard/releases/latest/download/Peekboard.dmg)**（最新版本，约 1.6 MB）· [所有版本](https://github.com/sepfivepencer/peekboard/releases)
 
 - 需要 macOS 14 或更新版本；通用版，Apple Silicon 和 Intel Mac 都能用。
 - 打开 DMG，把 Peekboard 拖进"应用程序"文件夹。

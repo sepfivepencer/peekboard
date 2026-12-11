@@ -1,5 +1,8 @@
 #!/bin/bash
 # 编译并打包成 build/Peekboard.app（ad-hoc 签名，不需要开发者账号）
+#
+# 默认只编译本机架构。设置 ARCHS 可以编译多个架构并合并成通用二进制，例如：
+#   ARCHS="arm64 x86_64" ./scripts/build-app.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,12 +17,25 @@ if [[ -z "${SDKROOT:-}" ]] && ! xcodebuild -version >/dev/null 2>&1; then
   done
 fi
 
-swift build -c release
-
 APP="build/Peekboard.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/Peekboard "$APP/Contents/MacOS/Peekboard"
+
+if [[ -n "${ARCHS:-}" ]]; then
+  # 每个架构用单独的编译目录，否则后编译的会覆盖先编译的
+  slices=()
+  for arch in $ARCHS; do
+    scratch=".build/$arch"
+    swift build -c release --triple "$arch-apple-macosx14.0" --scratch-path "$scratch"
+    bin="$(swift build -c release --triple "$arch-apple-macosx14.0" --scratch-path "$scratch" --show-bin-path)"
+    slices+=("$bin/Peekboard")
+  done
+  lipo -create "${slices[@]}" -output "$APP/Contents/MacOS/Peekboard"
+else
+  swift build -c release
+  cp .build/release/Peekboard "$APP/Contents/MacOS/Peekboard"
+fi
+
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-codesign --force --sign - "$APP"
-echo "已生成：$APP"
+codesign --force --deep --sign - "$APP"
+echo "已生成：$APP（$(lipo -archs "$APP/Contents/MacOS/Peekboard")）"

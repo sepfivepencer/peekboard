@@ -8,6 +8,22 @@
 
 macOS 14+ · Swift / SwiftUI · WKWebView（Safari 内核）· MIT 开源 · 原型 v0.1
 
+## 下载
+
+**[⬇ 下载 Peekboard.dmg](https://github.com/sepfivepencer/peekboard/releases/latest/download/Peekboard.dmg)**（最新版本，约 1 MB）· [所有版本](https://github.com/sepfivepencer/peekboard/releases)
+
+- 需要 macOS 14 或更新版本；通用版，Apple Silicon 和 Intel Mac 都能用。
+- 打开 DMG，把 Peekboard 拖进"应用程序"文件夹。
+
+**第一次打开：** Peekboard 没有经过 Apple 公证（作者没有付费开发者账号），所以第一次打开会被 macOS 拦下，提示"无法验证开发者"或"已损坏"。任选一种方法放行，只需要做一次：
+
+1. 先双击打开一次 Peekboard，被拦下后点"完成"；然后打开"系统设置 → 隐私与安全性"，滚动到"安全性"一栏，点 Peekboard 旁边的"仍要打开"，输入密码确认。
+2. 或者在"终端"里运行：
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/Peekboard.app
+   ```
+
 ![卡片墙：同一网站的卡片自动排在一起，侧边栏可以预览每个工作区里的网站](docs/screenshots/wall.jpg)
 
 ## 功能
@@ -50,9 +66,9 @@ macOS 14+ · Swift / SwiftUI · WKWebView（Safari 内核）· MIT 开源 · 原
 - 网站图标（favicon）自动获取并缓存。
 - 拖动卡片排序；⌃1–⌃9 切换工作区。
 
-## 安装与运行
+## 从源码编译
 
-需要 macOS 14 或更新版本、Apple Silicon 或 Intel Mac，以及 Xcode 或 Command Line Tools（`xcode-select --install`）。
+不想下载安装包，也可以自己编译。需要 macOS 14 或更新版本、Apple Silicon 或 Intel Mac，以及 Xcode 或 Command Line Tools（`xcode-select --install`）。
 
 ```bash
 git clone https://github.com/sepfivepencer/peekboard.git
@@ -62,7 +78,7 @@ open build/Peekboard.app
 ```
 
 - 只装了 Command Line Tools 也能编译：脚本会自动改用 macOS 26.x SDK（macOS 27 SDK 里的 SwiftUI 宏插件只随完整 Xcode 提供）。
-- 应用使用 ad-hoc 签名，不需要开发者账号。第一次打开如果被系统拦下，在 Finder 里右键 Peekboard →"打开"。
+- 应用使用 ad-hoc 签名，不需要开发者账号。自己编译的不带"隔离"标记，一般可以直接打开；如果被拦下，按上面"第一次打开"的方法处理。
 - 想放进"应用程序"文件夹：`cp -R build/Peekboard.app /Applications/`
 
 ## 使用
@@ -121,6 +137,15 @@ open build/Peekboard.app
 | `Sidebar.swift` | 工作区预览、账号列表、保活菜单 |
 | `Sheets.swift` | 添加网站、账号管理、工作区编辑、截图测试 |
 | `Migration.swift` | 从原型阶段的旧名字迁移数据 |
+
+脚本：
+
+| 脚本 | 作用 |
+|---|---|
+| `scripts/build-app.sh` | 编译本机架构的 `build/Peekboard.app`（ad-hoc 签名）。设置 `ARCHS="arm64 x86_64"` 可以编译通用二进制 |
+| `scripts/package.sh` | 生成发布用的 `build/Peekboard.dmg`：编译 arm64 和 x86_64 两个架构，用 `lipo` 合成通用二进制，ad-hoc 签名，再打成压缩 DMG（里面有 `Peekboard.app` 和"应用程序"快捷方式，拖进去就装好） |
+
+发布新版本：改 `Resources/Info.plist` 里的版本号，运行 `./scripts/package.sh`，然后把 `build/Peekboard.dmg` 原名上传到 GitHub Release（文件名必须是 `Peekboard.dmg`，下载链接 `releases/latest/download/Peekboard.dmg` 才会一直指向最新版）。只装 Command Line Tools 也能完成全部步骤；没有 Developer ID，所以不做公证。
 
 调试用的环境变量：
 

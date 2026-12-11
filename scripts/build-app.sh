@@ -37,5 +37,6 @@ else
 fi
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --deep --sign - "$APP"
 echo "已生成：$APP（$(lipo -archs "$APP/Contents/MacOS/Peekboard")）"

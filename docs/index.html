@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peekboard — 只做 Mac 的极简浏览器</title>
+<meta name="description" content="只做 Mac 的极简浏览器：每个工作区是一面实时网页卡片墙。点一下放大，Esc 缩回。一个网站多个独立账号，休眠与保活，实时资源面板。免费，MIT 开源。">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111216" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Peekboard — 每个工作区，一面实时网页墙">
+<meta property="og:description" content="只做 Mac 的极简浏览器：每个工作区是一面实时网页卡片墙。">
+<meta property="og:image" content="https://sepfivepencer.github.io/peekboard/screenshots/wall.jpg">
+<meta property="og:url" content="https://sepfivepencer.github.io/peekboard/">
+<!-- App mark: assets/mark.png (cropped from assets/icon-1024.png). Replace that one file to change it everywhere. -->
+<link rel="icon" href="assets/mark.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="Peekboard 首页">
+      <img class="mark" src="assets/mark.png" alt="" width="28" height="28">
+      <span>Peekboard</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#features">功能</a>
+      <a href="#privacy">隐私</a>
+      <a href="https://github.com/sepfivepencer/peekboard">GitHub</a>
+    </nav>
+    <a class="btn btn-sm btn-primary" href="https://github.com/sepfivepencer/peekboard/releases/latest/download/Peekboard.dmg">下载</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="glow glow-a" data-parallax="-0.18" aria-hidden="true"></div>
+    <div class="glow glow-b" data-parallax="-0.08" aria-hidden="true"></div>
+
+    <div class="hero-copy">
+      <p class="eyebrow">macOS 14+ · 免费 · MIT 开源</p>
+      <h1>每个工作区，<br>一面<span class="hl">实时</span>网页墙。</h1>
+      <p class="lede">只做 Mac 的极简浏览器：每个工作区是一面实时网页卡片墙。点一张卡片放大进入，按 Esc 缩回墙面。</p>
+      <p class="lede-en" lang="en">A minimal, Mac-only browser — every workspace is a wall of live web pages. Click to zoom in, Esc to zoom back.</p>
+
+      <div class="cta">
+        <a class="btn btn-primary btn-lg" href="https://github.com/sepfivepencer/peekboard/releases/latest/download/Peekboard.dmg">
+          <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          下载 Peekboard
+        </a>
+        <a class="btn btn-ghost btn-lg" href="https://github.com/sepfivepencer/peekboard">
+          <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 6 3 10l4 4M13 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          查看 GitHub
+        </a>
+      </div>
+      <p class="cta-meta">需要 macOS 14 或更新版本 · 免费 · MIT 开源</p>
+      <p class="cta-note">首次打开若被拦截：系统设置 → 隐私与安全性 → 仍要打开</p>
+    </div>
+
+    <!-- Animated concept: peek → zoom → back -->
+    <div class="stage-tilt" data-tilt>
+      <div class="stage-fit" id="stageFit" role="img" aria-label="动画演示：一面网页卡片墙浮现，其中一张卡片放大铺满窗口，再缩回墙面。">
+        <div class="stage" id="stage" aria-hidden="true">
+          <div class="win">
+            <div class="win-bar">
+              <span class="lights"><i></i><i></i><i></i></span>
+              <div class="bar-state bar-wall">
+                <svg class="bi" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4v12" stroke="currentColor" stroke-width="1.5"/></svg>
+                <b>开发</b>
+                <span class="bar-right">
+                  <svg class="bi" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <svg class="bi" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m7.2 10.2 2 2 3.8-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <svg class="bi" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 10 13 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </span>
+              </div>
+              <div class="bar-state bar-zoom">
+                <svg class="bi" viewBox="0 0 20 20"><path d="m12 5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="bi dim" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <b>开发</b>
+                <span class="bar-site"><span class="acct-chip g">默认</span>Swift.org</span>
+                <span class="bar-right">
+                  <span class="bar-back">
+                    <svg class="bi" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="11" y="3.5" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+                    回到墙面
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            <div class="win-body" id="winBody">
+              <div class="wall" id="wall">
+                <div class="card"><div class="thumb"><img src="assets/img/card-github-1.jpg" alt=""></div><div class="meta"><i class="dot p"></i>GitHub<small>个人</small><em class="st play">▶ 播放中</em></div></div>
+                <div class="card"><div class="thumb"><img src="assets/img/card-github-2.jpg" alt=""></div><div class="meta"><i class="dot b"></i>GitHub<small>工作</small><em class="st play">▶ 播放中</em></div></div>
+                <div class="card" data-target><div class="thumb"><img src="assets/img/card-swift.jpg" alt=""></div><div class="meta"><i class="dot g"></i>Swift.org<small>默认</small><em class="st live"><i></i>实时</em></div></div>
+                <div class="card"><div class="thumb"><img src="assets/img/card-hn.jpg" alt=""></div><div class="meta"><i class="dot g"></i>Hacker News<small>默认</small><em class="st live"><i></i>实时</em></div></div>
+                <div class="card"><div class="thumb"><img src="assets/img/card-mdn.jpg" alt=""></div><div class="meta"><i class="dot g"></i>MDN<small>默认</small><em class="st live"><i></i>实时</em></div></div>
+                <div class="card"><div class="thumb"><img src="assets/img/card-wiki.jpg" alt=""></div><div class="meta"><i class="dot g"></i>维基百科<small>默认</small><em class="st live"><i></i>实时</em></div></div>
+                <div class="card"><div class="thumb"><img src="assets/img/card-youtube.jpg" alt=""></div><div class="meta"><i class="dot p"></i>YouTube<small>个人</small><em class="st zz">☾ 休眠</em></div></div>
+                <div class="card"><div class="thumb"><img src="assets/img/card-arxiv.jpg" alt=""></div><div class="meta"><i class="dot g"></i>arXiv<small>默认</small><em class="st zz">☾ 休眠</em></div></div>
+                <div class="card"><div class="thumb add"><span>+</span></div><div class="meta muted">添加网站</div></div>
+              </div>
+
+              <div class="zoom" id="zoom">
+                <img class="lo" src="assets/img/card-swift.jpg" alt="">
+                <img class="hi" src="assets/img/zoom-swift.jpg" alt="">
+              </div>
+
+              <div class="hint" id="hint"><kbd id="esc">Esc</kbd>回到墙面 · 或双指捏合</div>
+            </div>
+          </div>
+
+          <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.3-4.1 2.8 6.4 3-1.3-2.8-6.3h6z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <ol class="steps" id="steps" aria-label="核心交互">
+      <li data-step="peek"><b>Peek</b><span>一眼看全所有网页</span></li>
+      <li data-step="zoom"><b>Zoom</b><span>点一下，平滑放大</span></li>
+      <li data-step="back"><b>Back</b><span>Esc 缩回墙面</span></li>
+    </ol>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <header class="sec-head reveal">
+      <p class="eyebrow">功能</p>
+      <h2>为同时开着很多网页的人设计。</h2>
+    </header>
+
+    <article class="feat">
+      <div class="feat-copy reveal">
+        <span class="feat-num">01</span>
+        <h3>实时卡片墙，<br>点一下放大，Esc 缩回</h3>
+        <p>卡片里是真正在运行的网页，不是静态截图。点一张卡片平滑放大到全屏，按 Esc 或双指捏合缩回墙面。</p>
+        <ul class="ticks">
+          <li>网页按放大后的尺寸排版再整体缩小，放大时内容不跳动、不裁切</li>
+          <li>同一网站的卡片自动排在一起</li>
+          <li>⌃1–⌃9 切换工作区，拖动卡片排序</li>
+        </ul>
+      </div>
+      <div class="feat-vis layered reveal">
+        <img class="shot shot-back" src="screenshots/wall.jpg" alt="卡片墙：同一网站的卡片自动排在一起" width="1280" height="820" loading="lazy" data-parallax="0.04">
+        <img class="shot shot-front" src="screenshots/open.jpg" alt="放大进入网页，右侧是资源面板" width="1280" height="820" loading="lazy" data-parallax="-0.06">
+      </div>
+    </article>
+
+    <article class="feat flip">
+      <div class="feat-copy reveal">
+        <span class="feat-num">02</span>
+        <h3>一个网站，<br>多个互相隔离的账号</h3>
+        <p>每个账号是一份完全独立的登录存储。选"新账号"添加网站，就能在同一个网站同时登录另一个账号；多张卡片选同一个账号，就共用登录。</p>
+        <ul class="ticks">
+          <li>Cookie、本地存储、缓存各自分开</li>
+          <li>账号可改名、改颜色，一键退出登录或删除</li>
+        </ul>
+      </div>
+      <div class="feat-vis accounts reveal" aria-hidden="true">
+        <div class="acct acct-a">
+          <div class="acct-card">
+            <img src="assets/img/card-github-1.jpg" alt="" loading="lazy">
+            <div class="meta"><i class="dot p"></i>GitHub<small>个人</small></div>
+          </div>
+          <div class="vault p">
+            <svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            <b>个人</b><span>Cookie · 本地存储 · 缓存</span>
+          </div>
+        </div>
+        <div class="acct-wall"><span>互不相通</span></div>
+        <div class="acct acct-b">
+          <div class="acct-card">
+            <img src="assets/img/card-github-2.jpg" alt="" loading="lazy">
+            <div class="meta"><i class="dot b"></i>GitHub<small>工作</small></div>
+          </div>
+          <div class="vault b">
+            <svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            <b>工作</b><span>Cookie · 本地存储 · 缓存</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="feat">
+      <div class="feat-copy reveal">
+        <span class="feat-num">03</span>
+        <h3>休眠与保活，<br>内存只给正在用的网页</h3>
+        <p>卡片可以休眠：网页进程被释放，只留下网站图标。离开一个工作区后，它的网页继续在后台运行，到了保活时间（默认 5 分钟）才自动休眠。</p>
+        <ul class="ticks">
+          <li>每个工作区可单独设置保活时间，侧边栏显示倒计时</li>
+          <li>正在播放音视频的网页不会被休眠</li>
+          <li>点一下唤醒，或一键唤醒全部</li>
+        </ul>
+      </div>
+      <div class="feat-vis reveal">
+        <img class="shot" src="screenshots/sleep.jpg" alt="休眠的卡片只显示网站图标，侧边栏显示保活倒计时" width="1280" height="820" loading="lazy" data-parallax="0.04">
+        <div class="float-chip keepalive" aria-hidden="true">
+          <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring-fg"/></svg>
+          <span class="ka-text"><b>开发</b><span class="ka-live">5 分钟后休眠</span><span class="ka-sleep">☾ 已休眠</span></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="feat flip">
+      <div class="feat-copy reveal">
+        <span class="feat-num">04</span>
+        <h3>实时资源面板，<br>谁在吃内存一目了然</h3>
+        <p>资源面板（⌥⌘R）列出每个运行中网页的内存和 CPU，按内存排序，可以直接让占用最多的那个休眠。内存口径与系统活动监视器一致。</p>
+        <ul class="ticks">
+          <li>同时显示图形、网络和主程序等共享进程</li>
+          <li>面板和仪表盘都关掉时停止采样，不额外占资源</li>
+        </ul>
+      </div>
+      <div class="feat-vis reveal">
+        <img class="shot" src="screenshots/resources.jpg" alt="资源占用面板：每个网页的内存和 CPU" width="1280" height="820" loading="lazy" data-parallax="0.04">
+        <div class="float-chip stats" aria-hidden="true">
+          <span><b data-count="1.20" data-dec="2">0.00</b> GB<small>总内存</small></span>
+          <span><b data-count="72" data-dec="0">0</b>%<small>总 CPU</small></span>
+          <span><b data-count="6" data-dec="0">0</b><small>运行中</small></span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Privacy -->
+  <section class="privacy" id="privacy">
+    <div class="privacy-in">
+      <header class="sec-head reveal">
+        <p class="eyebrow">隐私</p>
+        <h2>所有数据只在你的 Mac 上。</h2>
+      </header>
+      <div class="pgrid">
+        <div class="pitem reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>没有遥测</h3>
+          <p>没有账号系统，没有统计或遥测，不收集任何使用数据。</p>
+        </div>
+        <div class="pitem reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 20h7M12 16.5V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <h3>只存本机</h3>
+          <p>工作区、账号、截图和每个账号的登录数据都保存在本机，删除账号即删除整份登录数据。</p>
+        </div>
+        <div class="pitem reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <h3>不经第三方</h3>
+          <p>网站图标只向网站本身请求，不经过任何第三方图标服务。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="get" id="download">
+    <div class="get-card reveal">
+      <img class="mark mark-lg" src="assets/mark.png" alt="" width="72" height="72">
+      <h2>把常用网站，摆成一面墙。</h2>
+      <ul class="req">
+        <li><b>macOS 14+</b><span>系统要求</span></li>
+        <li><b>通用版</b><span>Apple 芯片与 Intel</span></li>
+        <li><b>免费</b><span>没有内购</span></li>
+        <li><b>MIT</b><span>开源许可</span></li>
+      </ul>
+      <div class="cta center">
+        <a class="btn btn-primary btn-lg" href="https://github.com/sepfivepencer/peekboard/releases/latest/download/Peekboard.dmg">
+          <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          下载 Peekboard
+        </a>
+        <a class="btn btn-ghost btn-lg" href="https://github.com/sepfivepencer/peekboard">查看 GitHub</a>
+      </div>
+      <p class="cta-meta">需要 macOS 14 或更新版本 · DMG 约 1 MB · <a href="https://github.com/sepfivepencer/peekboard/releases">所有版本</a></p>
+      <p class="cta-note">首次打开若被拦截：系统设置 → 隐私与安全性 → 仍要打开</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span class="brand small"><img class="mark" src="assets/mark.png" alt="" width="20" height="20">Peekboard</span>
+    <span>MIT 开源 · <a href="https://github.com/sepfivepencer/peekboard">GitHub</a> · <a href="https://github.com/sepfivepencer/peekboard/releases">版本发布</a> · <a href="https://github.com/sepfivepencer/peekboard/issues">反馈问题</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

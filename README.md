@@ -8,7 +8,7 @@
 
 macOS 14+ · Swift / SwiftUI · WKWebView（Safari 内核）· MIT 开源 · 原型 v0.1
 
-官网：**[sepfivepencer.github.io/peekboard](https://sepfivepencer.github.io/peekboard/)**
+官网：**[peekboard.hpcde.app](https://peekboard.hpcde.app/)**
 
 ## 下载
 

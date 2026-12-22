@@ -12,7 +12,12 @@ final class AppModel: ObservableObject {
     @Published private(set) var backgroundSince: [UUID: Date] = [:]
     private var keepAliveTimer: Timer?
     /// 当前放大打开的卡片
-    @Published private(set) var openCardID: UUID?
+    @Published private(set) var openCardID: UUID? {
+        didSet {
+            guard oldValue != openCardID else { return }
+            if #available(macOS 15.4, *) { extensions.engine?.activeCardChanged(from: oldValue, to: openCardID) }
+        }
+    }
     /// 放大动画结束后才显示实时网页；动画过程中显示截图，保证丝滑
     @Published private(set) var showLive = false
     /// 刚缩回墙面的卡片，动画期间先显示截图
@@ -31,6 +36,9 @@ final class AppModel: ObservableObject {
     let pool = WebViewPool()
     let icons = IconStore()
     let monitor = ResourceMonitor()
+    let extensions = ExtensionStore()
+    /// 插件加载好之前不打开网页，这样插件从第一次加载起就生效
+    private var extensionsReady = false
     /// 不回弹的弹簧：没有过冲，就不会在动画尾声反复改变网页尺寸
     static let zoom = Animation.spring(response: 0.38, dampingFraction: 1.0)
     private var isLoading = true
@@ -53,7 +61,17 @@ final class AppModel: ObservableObject {
         }
         for card in workspaces.flatMap(\.cards) { icons.ensure(card.url) }
         // 启动就开始加载当前工作区（不等窗口出现，后台启动时 onAppear 会推迟）
-        Task { @MainActor in self.wakeCurrentWorkspace() }
+        Task { @MainActor in
+            await LoginData.finishPending(keeping: Set(self.accounts.map(\.id)))
+            await self.extensions.start(model: self)
+            self.extensionsReady = true
+            self.wakeCurrentWorkspace()
+            // 调试：直接打开某个插件包的权限确认页（仍要手动点安装）
+            if let path = ProcessInfo.processInfo.environment["PEEKBOARD_DEBUG_IMPORT"] {
+                self.extensions.showManager = true
+                await self.extensions.importPackage(URL(fileURLWithPath: path))
+            }
+        }
         if ProcessInfo.processInfo.environment["PEEKBOARD_DEBUG_SWITCH"] != nil, workspaces.count > 1 {
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(8))
@@ -98,7 +116,7 @@ final class AppModel: ObservableObject {
     // MARK: 放大 / 缩回
 
     func openCard(_ id: UUID) {
-        guard openCardID == nil, let card = card(id) else { return }
+        guard extensionsReady, openCardID == nil, let card = card(id) else { return }
         if card.isAsleep { setAsleep([id], false) } // 点击休眠的卡片：唤醒并进入
         let wasLive = pool.isLive(id)
         pool.wake(card)
@@ -148,6 +166,7 @@ final class AppModel: ObservableObject {
 
     /// 自动加载当前工作区（跳过用户手动休眠的卡片）
     func wakeCurrentWorkspace() {
+        guard extensionsReady else { return }
         for card in currentCards.filter({ !$0.isAsleep }).prefix(pool.maxLive) { pool.wake(card) }
     }
 
@@ -170,6 +189,7 @@ final class AppModel: ObservableObject {
 
     /// 唤醒：重新加载页面（已经在运行的不动）
     func wakeCards(_ ids: [UUID]) {
+        guard extensionsReady else { return }
         setAsleep(Set(ids), false)
         ids.compactMap { card($0) }.filter { !pool.isLive($0.id) }.forEach { pool.wake($0) }
     }
@@ -273,11 +293,10 @@ final class AppModel: ObservableObject {
         let items = cardsUsing(id)
         if let open = openCardID, items.contains(where: { $0.card.id == open }) { closeImmediately() }
         items.forEach { pool.discard($0.card.id, deleteSnapshot: true) }
+        extensions.releaseAccount(id)
         pool.forgetStore(id)
         Task {
-            try? await Task.sleep(for: .milliseconds(600)) // 等 WKWebView 释放
-            do { try await WKWebsiteDataStore.remove(forIdentifier: id) }
-            catch { NSLog("清除登录数据失败: \(error)") }
+            await LoginData.clear(id)
             for item in items where item.workspace.id == selectedWorkspaceID && !item.card.isAsleep {
                 pool.wake(item.card)
             }
@@ -289,11 +308,11 @@ final class AppModel: ObservableObject {
         let ids = workspaces.flatMap(\.cards).filter { $0.accountID == id }.map(\.id)
         ids.forEach { deleteCard($0) }
         accounts.removeAll { $0.id == id }
+        extensions.releaseAccount(id)
+        extensions.accountDeleted(id)
         pool.forgetStore(id)
         Task {
-            try? await Task.sleep(for: .milliseconds(600)) // 等 WKWebView 释放
-            do { try await WKWebsiteDataStore.remove(forIdentifier: id) }
-            catch { NSLog("删除登录数据失败: \(error)") }
+            await LoginData.erase(id)
         }
     }
 

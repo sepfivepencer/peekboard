@@ -52,6 +52,9 @@ final class WebViewPool: NSObject, ObservableObject {
         config.websiteDataStore = store(for: card.accountID)
         config.preferences.isElementFullscreenEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
+        if #available(macOS 15.4, *) {
+            config.webExtensionController = model?.extensions.engine?.controller(for: card.accountID)
+        }
 
         let wv = WKWebView(frame: NSRect(origin: .zero, size: model?.pageSize ?? CGSize(width: 1040, height: 768)),
                            configuration: config)
@@ -61,21 +64,27 @@ final class WebViewPool: NSObject, ObservableObject {
         wv.isInspectable = true
         wv.uiDelegate = self
         wv.navigationDelegate = self
-        wv.load(URLRequest(url: card.url))
         cardIDs[ObjectIdentifier(wv)] = card.id
 
         let id = card.id
         observations[id] = wv.observe(\.title, options: [.new]) { [weak self] wv, _ in
-            MainActor.assumeIsolated { self?.titles[id] = wv.title }
+            MainActor.assumeIsolated {
+                self?.titles[id] = wv.title
+                if #available(macOS 15.4, *) { self?.model?.extensions.engine?.tabChanged(id, .title) }
+            }
         }
         views[id] = wv
         status[id] = .live
         liveCount = views.count
+        // 先告诉插件有新标签页，再加载网页
+        if #available(macOS 15.4, *) { model?.extensions.engine?.tabOpened(card) }
+        wv.load(URLRequest(url: card.url))
         return wv
     }
 
     func discard(_ id: UUID, deleteSnapshot: Bool = false) {
         if let wv = views.removeValue(forKey: id) {
+            if #available(macOS 15.4, *) { model?.extensions.engine?.tabClosed(id) }
             cardIDs[ObjectIdentifier(wv)] = nil
             wv.stopLoading()
             wv.removeFromSuperview()
@@ -195,7 +204,15 @@ extension WebViewPool: WKNavigationDelegate {
       .map(l => [l.rel || '', (l.sizes && l.sizes.value) || '', l.href])
     """
 
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        guard #available(macOS 15.4, *), let id = cardIDs[ObjectIdentifier(webView)] else { return }
+        model?.extensions.engine?.tabChanged(id, [.URL, .loading])
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if #available(macOS 15.4, *), let id = cardIDs[ObjectIdentifier(webView)] {
+            model?.extensions.engine?.tabChanged(id, .loading)
+        }
         guard let id = cardIDs[ObjectIdentifier(webView)], let cardURL = model?.card(id)?.url,
               model?.icons.icon(for: cardURL) == nil else { return }
         webView.evaluateJavaScript(Self.iconScript) { [weak self] result, _ in

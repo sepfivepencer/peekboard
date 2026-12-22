@@ -14,6 +14,7 @@ struct PeekboardApp: App {
                 .environmentObject(model.pool)
                 .environmentObject(model.icons)
                 .environmentObject(model.monitor)
+                .environmentObject(model.extensions)
                 .frame(minWidth: 960, minHeight: 620)
         }
         .defaultSize(width: 1280, height: 820)
@@ -25,6 +26,8 @@ struct PeekboardApp: App {
                     .keyboardShortcut("r", modifiers: [.command, .option])
                 Toggle("底部仪表盘", isOn: $showHUD)
                     .keyboardShortcut("d", modifiers: [.command, .option])
+                Button("插件…") { model.extensions.showManager = true }
+                    .keyboardShortcut("e", modifiers: [.command, .option])
             }
             CommandMenu("工作区") {
                 ForEach(Array(model.workspaces.prefix(9).enumerated()), id: \.element.id) { index, ws in

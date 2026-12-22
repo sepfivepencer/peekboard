@@ -61,6 +61,14 @@ macOS 14+ · Swift / SwiftUI · WKWebView（Safari 内核）· MIT 开源 · 原
 
 ![资源占用面板：每个网页的内存和 CPU](docs/screenshots/resources.jpg)
 
+### 插件
+
+- 导入标准的浏览器插件（Chrome / Safari 扩展格式）：解压后的文件夹或 .zip。需要 macOS 15.4 或更新版本。
+- 安装前列出它能访问的网站和申请的权限，同意后才安装。
+- 每个插件可以选择在哪些账号生效；不同账号里的插件互相隔离，只能看到自己账号的网页和 Cookie。
+- 放大网页时，插件图标和角标显示在工具栏，点击打开弹窗。
+- 实测可用：Dark Reader（深色模式）、uBlock Origin Lite（广告过滤）、TWP（网页翻译）。
+
 ### 其他
 
 - 侧边栏点开工作区，预览里面的网站，点一个直接跳过去。
@@ -94,6 +102,7 @@ open build/Peekboard.app
 | 改保活时间 | 侧边栏工作区右键，或卡片墙空白处右键 →"离开后保活时间"：1 / 5 / 15 / 30 / 60 分钟或永不休眠 |
 | 新建 / 编辑工作区 | 侧边栏底部"新工作区"，或工作区右键 →"编辑名称和图标…" |
 | 管理账号 | 点侧边栏的账号 |
+| 导入和管理插件 | 工具栏拼图图标，或"显示 → 插件…" |
 | 查看资源占用 | 工具栏仪表图标，或"显示 → 资源占用面板" |
 | 进入工作区时自动加载几个网页 | 底部仪表盘的"进入工作区自动加载"，其余的点开才加载 |
 
@@ -105,6 +114,7 @@ open build/Peekboard.app
 | ⌃1 – ⌃9 | 切换到第 1–9 个工作区 |
 | ⌥⌘R | 显示 / 隐藏资源占用面板 |
 | ⌥⌘D | 显示 / 隐藏底部仪表盘 |
+| ⌥⌘E | 导入和管理插件 |
 
 ## 隐私
 
@@ -113,6 +123,8 @@ open build/Peekboard.app
 - 数据位置：
   - 工作区、账号、截图、图标：`~/Library/Application Support/Peekboard/`
   - 每个账号的登录数据：`~/Library/WebKit/io.github.peekboard/WebsiteDataStore/<账号ID>/`
+  - 插件：`~/Library/Application Support/Peekboard/Extensions/`
+- 插件能读取和修改它生效的网页，请只安装信任的插件。
 - 在账号管理里"退出登录"或"删除账号"，会删除对应的整份登录数据。
 
 ## 已知限制
@@ -121,6 +133,7 @@ open build/Peekboard.app
 - 通行密钥（Passkey）在第三方 WKWebView 里不可用，请用密码或验证码登录；也不会自动填入 Safari 钥匙串里保存的密码。
 - 流媒体平台可能把每个独立账号存储算作一台新设备，会占用设备数或同时观看数，这是平台规则。
 - 正在播放受版权保护（DRM）的视频时，截图是黑的；卡片会保留播放前的截图。
+- 插件：不支持和 Mac 上其他 App 通信的插件（如 1Password）；插件的右键菜单和快捷键暂不可用；不能直接从 Chrome 商店安装，也不会自动更新（重新导入新版本即可更新）。广告过滤类插件规则很多，会让主程序多占几百 MB 内存。
 - 资源面板读取每个网页的进程用的是 WebKit 的非公开接口，所以不能上架 Mac App Store。
 
 ## 开发
@@ -133,6 +146,10 @@ open build/Peekboard.app
 | `WebViewPool.swift` | 每个账号一份 `WKWebsiteDataStore(forIdentifier:)`；网页的创建和释放、截图、播放检测、登录弹窗 |
 | `WebHost.swift` | 同一个 WKWebView 在卡片（按放大后的尺寸排版再缩小）和全屏之间切换 |
 | `Icons.swift` | 网站图标获取和缓存、工作区自定义图标 |
+| `ExtensionStore.swift` | 插件的导入、安全检查、权限说明和保存 |
+| `ExtensionEngine.swift` | 用 `WKWebExtension` 运行插件：每个账号一个控制器，把卡片桥接成标签页 |
+| `ExtensionViews.swift` | 插件管理、权限确认、工具栏按钮 |
+| `LoginData.swift` | 可靠地清空和删除账号的登录数据 |
 | `ResourceMonitor.swift` | 每个网页进程和共享进程的内存、CPU 采样 |
 | `ResourcePanel.swift` | 资源占用面板 |
 | `Views.swift` | 卡片墙、分组、选择模式、放大层、底部仪表盘 |
@@ -152,6 +169,7 @@ open build/Peekboard.app
 调试用的环境变量：
 
 - `PEEKBOARD_DATA_DIR=<目录>`：用另一个数据目录启动，不碰正式数据。
+- `PEEKBOARD_DEBUG_IMPORT=<插件路径>`：启动后直接打开这个插件的权限确认页。
 - `PEEKBOARD_DEBUG=1`：把布局和资源采样信息写进数据目录下的 `debug.log`。
 
 流媒体、多账号和性能的手动验证清单见 [docs/VALIDATION.md](docs/VALIDATION.md)。

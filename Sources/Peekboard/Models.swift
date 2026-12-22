@@ -106,6 +106,13 @@ enum Storage {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }()
+    static let pendingErasesURL = root.appendingPathComponent("pending-erases.json")
+    static let extensionsURL = root.appendingPathComponent("extensions.json")
+    static let extensionsDir: URL = {
+        let dir = root.appendingPathComponent("Extensions", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }()
     static let iconsDir: URL = {
         let dir = root.appendingPathComponent("Icons", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

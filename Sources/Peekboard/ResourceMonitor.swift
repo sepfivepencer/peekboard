@@ -132,7 +132,7 @@ final class ResourceMonitor: ObservableObject {
         let name = executableName(pid)
         if name.hasSuffix(".GPU") { return "图形（GPU）" }
         if name.hasSuffix(".Networking") { return "网络" }
-        if name.hasSuffix(".WebContent") { return "网页进程（备用）" }
+        if name.hasSuffix(".WebContent") { return "其他网页进程（插件、备用）" }
         return name
     }
 

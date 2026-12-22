@@ -38,6 +38,7 @@ struct WallArea: View {
     @AppStorage("showResources") private var showResources = false
     @AppStorage("showHUD") private var showHUD = true
     @EnvironmentObject var monitor: ResourceMonitor
+    @EnvironmentObject var extensions: ExtensionStore
     @State private var selected: Set<UUID> = []
 
     private let columns = [GridItem(.adaptive(minimum: 240, maximum: 380), spacing: 20)]
@@ -70,6 +71,7 @@ struct WallArea: View {
         .toolbar { toolbar }
         .sheet(item: $addRequest) { AddCardSheet(request: $0) }
         .sheet(item: $testResult) { SnapshotTestSheet(result: $0) }
+        .sheet(isPresented: $extensions.showManager) { ExtensionManagerView() }
         .onAppear { monitor.setActive(showResources || showHUD) }
         .onChange(of: showResources) { monitor.setActive(showResources || showHUD) }
         .onChange(of: showHUD) { monitor.setActive(showResources || showHUD) }
@@ -114,6 +116,11 @@ struct WallArea: View {
                  onAddRequest: { addRequest = $0 })
     }
 
+    private var extensionsButton: some View {
+        Button { extensions.showManager = true } label: { Label("插件", systemImage: "puzzlepiece.extension") }
+            .help("导入和管理插件")
+    }
+
     private var resourcesToggle: some View {
         Toggle(isOn: $showResources) {
             Label("资源占用", systemImage: "gauge.with.dots.needle.33percent")
@@ -155,7 +162,11 @@ struct WallArea: View {
                         .lineLimit(1).frame(maxWidth: 360)
                 }
             }
+            if !extensions.buttons(for: card).isEmpty {
+                ToolbarItem(placement: .primaryAction) { ExtensionToolbarButtons(card: card) }
+            }
             ToolbarItemGroup(placement: .primaryAction) {
+                extensionsButton
                 Button {
                     Task { testResult = await pool.snapshotTest(id) }
                 } label: { Label("截图测试", systemImage: "camera.viewfinder") }
@@ -184,6 +195,7 @@ struct WallArea: View {
                 Button { addRequest = AddRequest() } label: { Label("添加网站", systemImage: "plus") }
                 Button { selecting = true; selected = [] } label: { Label("选择", systemImage: "checkmark.circle") }
                     .help("选择多个窗口，一起唤醒或休眠")
+                extensionsButton
                 resourcesToggle
             }
         }
